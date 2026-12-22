@@ -10,25 +10,24 @@ sudo apt update
 sudo apt upgrade -y
 ```
 
-
-## LeRobotのインストール
-
-### シリアルポートアクセス権限の追加
-
-> usermod は再ログイン後有効になる
-
-#### シリアルポートアクセス権限
+## シリアルポートアクセス権限
 ```shell
 sudo usermod -aG dialout $USER
 ```
 
-#### video デバイス
+## video デバイスアクセス権限
 
 ```shell
 sudo usermod -aG video $USER
 ```
 
-### GPU関連の確認
+## 再起動
+
+```shell
+sudo reboot
+```
+
+## GPU関連の確認
 
 ```shell
 nvidia-smi
@@ -48,7 +47,7 @@ print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 > `CUDA available: True` を確認する
 
 
-### apt パッケージの更新・追加
+## apt パッケージの更新・追加
 
 ```shell
 sudo apt update
@@ -56,7 +55,7 @@ sudo apt install -y ffmpeg libevdev-dev v4l-utils git curl
 ```
 
 
-### GitHub リポジトリのクローン
+## GitHub リポジトリのクローン
 
 ```shell
 cd ~/projects
@@ -64,36 +63,37 @@ git clone https://github.com/coolerking/maze_challenger
 ```
 
 
-### uv のインストール
-
-#### インストール
+## uv のインストール
 
 ```shell
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-
-#### uv の更新
+## uv の更新
 
 ```shell
 uv self update
 ```
 
-### venv 環境の構築
+## venv 環境の構築
 
 ```shell
 cd ~/projects/maze_challenger
-uv venv --python /usr/bin/python3
+#uv venv --python /usr/bin/python3
+uv python install 3.12
+uv venv --python 3.12
 ```
 
-### venv環境の有効化
+> 2026/12/22時点では、Python 3.14 だとキャリブレーション失敗するので、ドキュメントにある 3.12 を使用する
+
+## venv環境の有効化
 
 ```shell
 cd ~/projects/maze_challenger
 source .venv/bin/activate
 ```
 
-### LeRobot パッケージのインストール
+## LeRobot パッケージのインストール
 
 |LeRobotオプション|用途|
 |---|---|
@@ -101,14 +101,12 @@ source .venv/bin/activate
 |training|模倣学習・モデル学習|
 |feetech|SO-101のサーボモーター対応|
 
-
-
 ```shell
 uv pip install evdev
 uv pip install 'lerobot[core_scripts,training,feetech]'
 ```
 
-### ロボット・リーダデバイスの確認
+## ロボット・リーダデバイスの確認
 
 以下のデバイスをUSB接続しておく
 
@@ -117,7 +115,11 @@ uv pip install 'lerobot[core_scripts,training,feetech]'
 - SO-101 リーダ :AC接続する
 - サンワサプライ SANWA SUPPLY USB書画カメラ CMS-V46W
 
-#### カメラデバイス
+> **注意**
+> ---
+> 再起動やUSBさしなおしでデバイスファイルの番号が変わることがあるので注意すること
+
+### カメラデバイス
 
 ```shell
 lerobot-find-cameras
@@ -341,10 +343,10 @@ Integrated_Webcam_HD: Integrate (usb-0000:00:14.0-7):
 	/dev/media
 ```
 
-#### ロボット・リーダの確認
+### ロボット・リーダ
 
 ```shell
-lerobot-find -port
+lerobot-find-port
 ```
 
 実行すると、以下の状態でとまる。
@@ -363,12 +365,12 @@ SO-101のコントローラ根元のUSB-CコネクタをはずしてEnter押下�
 The port of this MotorsBus is '/dev/ttyACM0'
 Reconnect the USB cable.
 ```
-> この例では /dev/ttyACM0 が SO-101本体
+> この例では /dev/ttyACM0 が SO-101本体(フォロワー)
 
 USB-Cを再接続する。
 
 ```shell
-lerobot-find -port
+lerobot-find-port
 ```
 
 以下の状態で止まる：
@@ -389,6 +391,213 @@ Reconnect the USB cable.
 ```
 > この例では /dev/ttyACM1 が SO-101リーダ
 
+### 論理デバイス名の決定
+
+|デバイス	| デバイスファイル	|論理名|
+|---|---|---|
+|リーダー（黒）	|/dev/ttyACM1	|iraira_leader|
+|フォロワー（白）	|/dev/ttyACM0	|iraira_follower|
+|フォロワーカメラ	|/dev/video2	|wrist|
+|書画カメラ CMS-V46W	|/dev/video0	|top|
+
+## リーダのキャリブレーション
+
+まず [この動画](https://www.youtube.com/watch?v=22n6f5xH9Dk) を見て、これからどのような操作を行ってキャリブレーションをおこなうのかを把握する。
+
+動画での確認が終わったらリーダを準備する（電源ON、USB接続済）
+
+```shell
+lerobot-calibrate \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader
+```
+
+> シリアルアクセス権限がないと、ここでエラーになります。
+
+```shell
+INFO 2026-12-22 14:06:02 calibrate.py:98 {'robot': None,
+ 'teleop': {'calibration_dir': None,
+            'id': 'iraira_leader',
+            'num_read_retries': 2,
+            'port': '/dev/ttyACM1',
+            'use_degrees': True}}
+INFO 2026-12-22 14:06:03 so_leader.py:99 iraira_leader SOLeader connected.
+INFO 2026-12-22 14:06:03 operator.py:190
+Running calibration of iraira_leader SOLeader
+
+       ╭─────┬────────────────────┬──────╮ ◉╲═════╗   ← moveable claw
+       │     │      forearm       │  ▤▤  │╤══╲════╝
+       ╰┬───┬┴────────────────────┴──────┴┴═══════╝
+        │   │                                  ███
+        │   │                                  ███  ← handle
+        │   │                                  ███
+        │   │   upper arm
+        │   │
+        │   │
+        │   │
+   ╭────┴───┴────╮
+   │   base ◉    │
+   ╰──┬───────┬──╯
+  ╭───┴───────┴───╮
+  │▓▓▓ C-clamp ▓▓▓│
+  ╰───────────────╯
+ ═══════════════════════════════════════════════════
+                table edge
+
+Video walkthrough: https://huggingface.co/docs/lerobot/main/en/so101#calibration-video
+Move the joints to the middle of their range of motion and press ENTER....
+```
+
+図にあるような中間位置にリーダの関節を代替の位置でいいのであわせてからEnterを押下する。
+
+各関節を１つづつ両限界まで動かしきることを続け、リーダのグリッパー含めすべての関節を動かしてから Enterを押す。
+
+```shell
+Move ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'gripper'] sequentially through their entire ranges of motion.
+Recording positions. Press ENTER to stop...
+
+-------------------------------------------
+-------------------------------------------
+NAME            |    MIN |    POS |    MAX
+shoulder_pan    |    732 |   1982 |   3374
+shoulder_lift   |    845 |   3233 |   3235
+elbow_flex      |    818 |    829 |   3023
+wrist_flex      |    867 |    882 |   3211
+gripper         |   2033 |   2046 |   3283
+Calibration saved to /home/hori/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/iraira_leader.json
+INFO 2026-12-22 14:07:09 o_leader.py:148 iraira_leader SOLeader disconnected.
+```
+
+リーダのキャリブレーションデータは `~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/iraira_leader.json` に格納される。
+
+> 関節を動かしてもPOSの数値が変わらない場合は、デバイスファイルパスが誤っている可能性があります。
+
+## フォロワーのキャリブレーション
+
+フォロワーもほぼ同じ作業を繰り返す。
+ただしフォロワーにはエンドエフェクタがグリップになっているので、この部分だけグリップの操作になる。
+
+
+まず、フォロワーを準備する（電源ON、USB接続済）
+
+```shell
+lerobot-calibrate \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower
+```
+
+> シリアルアクセス権限がないと、ここでエラーになります。
+
+
+```shell
+INFO 2026-12-22 14:13:28 calibrate.py:98 {'robot': {'calibration_dir': None,
+           'cameras': {},
+           'disable_torque_on_disconnect': True,
+           'id': 'iraira_follower',
+           'max_relative_target': None,
+           'num_read_retries': 2,
+           'port': '/dev/ttyACM0',
+           'position_d_coefficient': 32,
+           'position_i_coefficient': 0,
+           'position_p_coefficient': 16,
+           'use_degrees': True},
+ 'teleop': None}
+INFO 2026-12-22 14:13:28 follower.py:132 iraira_follower SOFollower connected.
+INFO 2026-12-22 14:13:28 ts/robot.py:203
+Running calibration of iraira_follower SOFollower
+
+       ╭─────┬────────────────────┬──────╮ ◉╲═════╗   ← moveable claw
+       │     │      forearm       │  ▤▤  │╤══╲════╝   ← fixed claw
+       ╰┬───┬┴────────────────────┴──────┴┴═══════╝
+        │   │
+        │   │
+        │   │
+        │   │   upper arm
+        │   │
+        │   │
+        │   │
+   ╭────┴───┴────╮
+   │   base ◉    │
+   ╰──┬───────┬──╯
+  ╭───┴───────┴───╮
+  │▓▓▓ C-clamp ▓▓▓│
+  ╰───────────────╯
+ ═══════════════════════════════════════════════════
+                table edge
+
+Video walkthrough: https://huggingface.co/docs/lerobot/main/en/so101#calibration-video
+Move the joints to the middle of their range of motion and press ENTER....
+```
+
+図にあるような中間位置にフォロワーの関節を代替の位置でいいのであわせてからEnterを押下する。
+
+各関節を１つづつ両限界まで動かしきることを続け、フォロワーのグリッパー含めすべての関節を動かしてから Enterを押す。
+
+```shell
+Move ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'gripper'] sequentially through their entire ranges of motion.
+Recording positions. Press ENTER to stop...
+
+-------------------------------------------
+-------------------------------------------
+NAME            |    MIN |    POS |    MAX
+shoulder_pan    |    769 |   2099 |   3285
+shoulder_lift   |    778 |   2012 |   3158
+elbow_flex      |   1038 |   2193 |   3238
+wrist_flex      |    754 |   2005 |   3112
+gripper         |   2029 |   2040 |   3520
+Calibration saved to /home/hori/.cache/huggingface/lerobot/calibration/robots/so_follower/iraira_follower.json
+INFO 2026-12-22 14:14:52 follower.py:225 iraira_follower SOFollower disconnected.
+```
+
+> 関節を動かしてもPOSの数値が変わらない場合は、デバイスファイルパスが誤っている可能性があります。
+
+フォロワーのキャリブレーションデータは、`~/.cache/huggingface/lerobot/calibration/robots/so_follower/iraira_follower.json` に格納される。
+
+
+## テレオペレーションの実行
+
+### カメラなし
+
+```shell
+lerobot-teleoperate \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader
+```
+
+### カメラあり(2台)
+
+```shell
+lerobot-teleoperate \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader \
+    --robot.cameras="{
+        wrist: {
+            type: opencv,
+            index_or_path: '/dev/video2',
+            width: 640,
+            height: 480,
+            fps: 30
+        },
+        top: {
+            type: opencv,
+            index_or_path: '/dev/video0',
+            width: 640,
+            height: 480,
+            fps: 30
+        }
+    }" \
+    --display_data=true
+```
 
 <p align="right">
 Next Step &raquo;
