@@ -406,6 +406,8 @@ Reconnect the USB cable.
 
 動画での確認が終わったらリーダを準備する（電源ON、USB接続済）
 
+> リーダのACアダプタは **5V** であることを確認する。
+
 ```shell
 lerobot-calibrate \
     --teleop.type=so101_leader \
@@ -480,6 +482,8 @@ INFO 2026-12-22 14:07:09 o_leader.py:148 iraira_leader SOLeader disconnected.
 
 
 まず、フォロワーを準備する（電源ON、USB接続済）
+
+> フォロワーのACアダプタは **12V** であることを確認する。
 
 ```shell
 lerobot-calibrate \
@@ -556,49 +560,8 @@ INFO 2026-12-22 14:14:52 follower.py:225 iraira_follower SOFollower disconnected
 フォロワーのキャリブレーションデータは、`~/.cache/huggingface/lerobot/calibration/robots/so_follower/iraira_follower.json` に格納される。
 
 
-## テレオペレーションの実行
 
-### カメラなし
-
-```shell
-lerobot-teleoperate \
-    --robot.type=so101_follower \
-    --robot.port=/dev/ttyACM0 \
-    --robot.id=iraira_follower \
-    --teleop.type=so101_leader \
-    --teleop.port=/dev/ttyACM1 \
-    --teleop.id=iraira_leader
-```
-
-### カメラあり(2台)
-
-```shell
-lerobot-teleoperate \
-    --robot.type=so101_follower \
-    --robot.port=/dev/ttyACM0 \
-    --robot.id=iraira_follower \
-    --teleop.type=so101_leader \
-    --teleop.port=/dev/ttyACM1 \
-    --teleop.id=iraira_leader \
-    --robot.cameras="{
-        wrist: {
-            type: opencv,
-            index_or_path: '/dev/video2',
-            width: 640,
-            height: 480,
-            fps: 30
-        },
-        top: {
-            type: opencv,
-            index_or_path: '/dev/video0',
-            width: 640,
-            height: 480,
-            fps: 30
-        }
-    }" \
-    --display_data=true
-```
 
 <p align="right">
-Next Step &raquo;
+[Next Step](./teleoperate.md) &raquo;
 </p>
