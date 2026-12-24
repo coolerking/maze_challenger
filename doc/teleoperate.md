@@ -138,6 +138,77 @@ lerobot-teleoperate \
 
 ![表示例](./assets/renew_sample.png)
 
+## lerobot-teleoperate による初期位置への移動
+
+
+```shell
+lerobot-teleoperate \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader
+```
+
+実行したらリーダを使って、フォロワーを初期位置に移動させる。
+移動したらいったんCtrl+Cで停止。
+
+## lerobot-record で1エピソード(60秒)を収集
+
+データセットRepo IDを `coolerking/iraira-test` に設定し、このデータセットにエピソードを追加していく場合以下のコマンドを使用する。
+
+初回の場合：
+```shell
+lerobot-record \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader \
+    --robot.cameras="{
+        wrist: {type: opencv, index_or_path: '/dev/video2', width: 640, height: 480, fps: 30},
+        top: {type: opencv, index_or_path: '/dev/video0', width: 640, height: 480, fps: 30}
+    }" \
+    --dataset.repo_id=coolerking/iraira-test \
+    --dataset.root="$HOME/projects/maze_challenger/datasets/iraira-test" \
+    --dataset.num_episodes=1 \
+    --dataset.episode_time_s=60 \
+    --dataset.reset_time_s=0 \
+    --dataset.single_task="Trace the curve" \
+    --dataset.push_to_hub=false \
+    --display_data=true
+```
+
+2回目以降の場合：
+```shell
+lerobot-record \
+    --robot.type=so101_follower \
+    --robot.port=/dev/ttyACM0 \
+    --robot.id=iraira_follower \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM1 \
+    --teleop.id=iraira_leader \
+    --robot.cameras="{
+        wrist: {type: opencv, index_or_path: '/dev/video2', width: 640, height: 480, fps: 30},
+        top: {type: opencv, index_or_path: '/dev/video0', width: 640, height: 480, fps: 30}
+    }" \
+    --dataset.repo_id=coolerking/iraira-test \
+    --dataset.root="$HOME/projects/maze_challenger/datasets/iraira-test" \
+    --dataset.num_episodes=1 \
+    --dataset.episode_time_s=60 \
+    --dataset.reset_time_s=0 \
+    --dataset.single_task="Trace the curve" \
+    --dataset.push_to_hub=false \
+    --display_data=true \
+    --resume=true
+```
+
+60秒で自動で収集修了するので、おわったら再度初期状態に戻して、必要エピソード数を収集する。
+
+データセットは `$HOME/projects/maze_challenger/datasets/iraira-test` に保存される。
+
 TBD
 
 <p align="right">
