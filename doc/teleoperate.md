@@ -3,8 +3,8 @@
 ## リーダとフォロワーの電源を入れる
 
 |機器種類|デバイスパス|ACアダプタ種類|
-|リーダー（黒）  | `/dev/ttyACM1`   | 5V4A |
-|フォロワー（白）| `/dev/ttyACM0`   | 12V2A |
+|リーダー（黒）  | `/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00`   | 5V4A |
+|フォロワー（白）| `/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081359-if00`   | 12V2A |
 
 ## rerun-sdk のバージョン確認
 
@@ -91,11 +91,13 @@ lerobot-teleoperate \
     --display_ip=127.0.0.1 \
     --display_port=9876 \
     --robot.type=so101_follower \
-    --robot.port=/dev/ttyACM0 \
+    --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081359-if00 \
     --robot.id=iraira_follower \
+    --robot.num_read_retries=10 \
     --teleop.type=so101_leader \
-    --teleop.port=/dev/ttyACM1 \
-    --teleop.id=iraira_leader
+    --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00 \
+    --teleop.id=iraira_leader \
+    --teleop.num_read_retries=10
 ```
 
 Windows 上のrerun GUI上にリーダ(Action側のグラフ)とフォロワー(Observation側のグラフ)が表示される。
@@ -112,22 +114,24 @@ lerobot-teleoperate \
     --display_ip=127.0.0.1 \
     --display_port=9876 \
     --robot.type=so101_follower \
-    --robot.port=/dev/ttyACM0 \
+    --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081359-if00 \
     --robot.id=iraira_follower \
+    --robot.num_read_retries=10 \
     --teleop.type=so101_leader \
-    --teleop.port=/dev/ttyACM1 \
+    --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00 \
     --teleop.id=iraira_leader \
+    --teleop.num_read_retries=10 \
     --robot.cameras="{
         wrist: {
             type: opencv,
-            index_or_path: '/dev/video2',
+            index_or_path: '/dev/v4l/by-id/usb-Generic_USB_HD_Camera_200910120001-video-index0',
             width: 640,
             height: 480,
             fps: 30
         },
         top: {
             type: opencv,
-            index_or_path: '/dev/video0',
+            index_or_path: '/dev/v4l/by-id/usb-SunplusIT_Inc_Document_Camera_01.00.00-video-index0',
             width: 640,
             height: 480,
             fps: 30
