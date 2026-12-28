@@ -15,6 +15,7 @@ LEADER=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00
 v4l2-ctl -d "$WRIST" -c exposure_dynamic_framerate=0
 
 # num_read_retries: モーター通信の瞬断で録画全体が落ちるのを防ぐ(1回50ms、既定は2)
+# rerun に表示する場合は --display_data=true に変更する
 lerobot-record \
     --robot.type=so101_follower \
     --robot.port="$FOLLOWER" \
