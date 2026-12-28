@@ -222,4 +222,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-outputs/
+# LeRobot datasets
+/datasets/
+
+# Training outputs and checkpoints
+/outputs/
+/checkpoints/
+
+# Credentials
+.env
