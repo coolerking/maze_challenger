@@ -27,25 +27,13 @@ sudo usermod -aG video $USER
 sudo reboot
 ```
 
-## GPU関連の確認
+## NVIDIA ドライバーの確認
 
 ```shell
 nvidia-smi
 ```
 
 > NVIDIA ドライバーが 580.65 以降であることを確認
-
-
-```shell
-python -c "import torch; \
-print('PyTorch:', torch.__version__); \
-print('CUDA:', torch.version.cuda); \
-print('CUDA available:', torch.cuda.is_available()); \
-print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
-```
-
-> `CUDA available: True` を確認する
-
 
 ## apt パッケージの更新・追加
 
@@ -105,6 +93,20 @@ source .venv/bin/activate
 uv pip install evdev
 uv pip install 'lerobot[core_scripts,training,feetech]'
 ```
+
+## PyTorch から GPU が使えることの確認
+
+venv を有効にした状態で実行する。
+
+```shell
+python -c "import torch; \
+print('PyTorch:', torch.__version__); \
+print('CUDA:', torch.version.cuda); \
+print('CUDA available:', torch.cuda.is_available()); \
+print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+```
+
+> `CUDA available: True` を確認する
 
 ## ロボット・リーダデバイスの確認
 
@@ -188,125 +190,28 @@ INFO 2026-12-22 10:22:22 _cameras.py:160 Preparing OpenCV ID /dev/video0 with de
 INFO 2026-12-22 10:22:22 _cameras.py:185 Connecting to OpenCV camera: /dev/video0...
 INFO 2026-12-22 10:22:24 a_opencv.py:197 OpenCVCamera(/dev/video0) connected.
 INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:24 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:25 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:26 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:26 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
-INFO 2026-12-22 10:22:26 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video0.png
+(同じ行の繰り返しを省略)
 INFO 2026-12-22 10:22:26 _cameras.py:222 Disconnecting camera with ID /dev/video0...
 INFO 2026-12-22 10:22:26 a_opencv.py:636 OpenCVCamera(/dev/video0) disconnected.
 INFO 2026-12-22 10:22:26 _cameras.py:160 Preparing OpenCV ID /dev/video2 with default profile
 INFO 2026-12-22 10:22:26 _cameras.py:185 Connecting to OpenCV camera: /dev/video2...
 INFO 2026-12-22 10:22:27 a_opencv.py:197 OpenCVCamera(/dev/video2) connected.
 INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:27 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:28 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
-INFO 2026-12-22 10:22:29 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video2.png
+(同じ行の繰り返しを省略)
 INFO 2026-12-22 10:22:29 _cameras.py:222 Disconnecting camera with ID /dev/video2...
 INFO 2026-12-22 10:22:29 a_opencv.py:636 OpenCVCamera(/dev/video2) disconnected.
 INFO 2026-12-22 10:22:29 _cameras.py:160 Preparing OpenCV ID /dev/video4 with default profile
 INFO 2026-12-22 10:22:29 _cameras.py:185 Connecting to OpenCV camera: /dev/video4...
 INFO 2026-12-22 10:22:30 a_opencv.py:197 OpenCVCamera(/dev/video4) connected.
 INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:31 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:32 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
-INFO 2026-12-22 10:22:33 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video4.png
+(同じ行の繰り返しを省略)
 INFO 2026-12-22 10:22:33 _cameras.py:222 Disconnecting camera with ID /dev/video4...
 INFO 2026-12-22 10:22:33 a_opencv.py:636 OpenCVCamera(/dev/video4) disconnected.
 INFO 2026-12-22 10:22:33 _cameras.py:160 Preparing OpenCV ID /dev/video6 with default profile
 INFO 2026-12-22 10:22:33 _cameras.py:185 Connecting to OpenCV camera: /dev/video6...
 INFO 2026-12-22 10:22:34 a_opencv.py:197 OpenCVCamera(/dev/video6) connected.
 INFO 2026-12-22 10:22:34 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:34 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:34 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:34 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:34 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:35 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
-INFO 2026-12-22 10:22:36 _cameras.py:149 Saved image: outputs/captured_images/opencv__dev_video6.png
+(同じ行の繰り返しを省略)
 INFO 2026-12-22 10:22:36 _cameras.py:222 Disconnecting camera with ID /dev/video6...
 INFO 2026-12-22 10:22:36 a_opencv.py:636 OpenCVCamera(/dev/video6) disconnected.
 Image capture finished. Images saved to outputs/captured_images
@@ -353,7 +258,7 @@ lerobot-find-port
 
 ```shell
 Finding all available ports for the MotorsBus.
-Ports before disconnecting: ['/dev/ttyACM1', '/dev/ttyACM0', '/dev/ttyprintk', '/dev/ttyS31', '/dev/ttyS30', '/dev/ttyS29', '/dev/ttyS28', '/dev/ttyS27', '/dev/ttyS26', '/dev/ttyS25', '/dev/ttyS24', '/dev/ttyS23', '/dev/ttyS22', '/dev/ttyS21', '/dev/ttyS20', '/dev/ttyS19', '/dev/ttyS18', '/dev/ttyS17', '/dev/ttyS16', '/dev/ttyS15', '/dev/ttyS14', '/dev/ttyS13', '/dev/ttyS12', '/dev/ttyS11', '/dev/ttyS10', '/dev/ttyS9', '/dev/ttyS8', '/dev/ttyS7', '/dev/ttyS6', '/dev/ttyS5', '/dev/ttyS4', '/dev/ttyS3', '/dev/ttyS2', '/dev/ttyS1', '/dev/ttyS0', '/dev/tty63', '/dev/tty62', '/dev/tty61', '/dev/tty60', '/dev/tty59', '/dev/tty58', '/dev/tty57', '/dev/tty56', '/dev/tty55', '/dev/tty54', '/dev/tty53', '/dev/tty52', '/dev/tty51', '/dev/tty50', '/dev/tty49', '/dev/tty48', '/dev/tty47', '/dev/tty46', '/dev/tty45', '/dev/tty44', '/dev/tty43', '/dev/tty42', '/dev/tty41', '/dev/tty40', '/dev/tty39', '/dev/tty38', '/dev/tty37', '/dev/tty36', '/dev/tty35', '/dev/tty34', '/dev/tty33', '/dev/tty32', '/dev/tty31', '/dev/tty30', '/dev/tty29', '/dev/tty28', '/dev/tty27', '/dev/tty26', '/dev/tty25', '/dev/tty24', '/dev/tty23', '/dev/tty22', '/dev/tty21', '/dev/tty20', '/dev/tty19', '/dev/tty18', '/dev/tty17', '/dev/tty16', '/dev/tty15', '/dev/tty14', '/dev/tty13', '/dev/tty12', '/dev/tty11', '/dev/tty10', '/dev/tty9', '/dev/tty8', '/dev/tty7', '/dev/tty6', '/dev/tty5', '/dev/tty4', '/dev/tty3', '/dev/tty2', '/dev/tty1', '/dev/tty0', '/dev/tty']
+Ports before disconnecting: ['/dev/ttyACM1', '/dev/ttyACM0', ...(省略)]
 Remove the USB cable from your MotorsBus and press Enter when done.
 ```
 
@@ -377,7 +282,7 @@ lerobot-find-port
 
 ```shell
 Finding all available ports for the MotorsBus.
-Ports before disconnecting: ['/dev/ttyACM1', '/dev/ttyACM0', '/dev/ttyprintk', '/dev/ttyS31', '/dev/ttyS30', '/dev/ttyS29', '/dev/ttyS28', '/dev/ttyS27', '/dev/ttyS26', '/dev/ttyS25', '/dev/ttyS24', '/dev/ttyS23', '/dev/ttyS22', '/dev/ttyS21', '/dev/ttyS20', '/dev/ttyS19', '/dev/ttyS18', '/dev/ttyS17', '/dev/ttyS16', '/dev/ttyS15', '/dev/ttyS14', '/dev/ttyS13', '/dev/ttyS12', '/dev/ttyS11', '/dev/ttyS10', '/dev/ttyS9', '/dev/ttyS8', '/dev/ttyS7', '/dev/ttyS6', '/dev/ttyS5', '/dev/ttyS4', '/dev/ttyS3', '/dev/ttyS2', '/dev/ttyS1', '/dev/ttyS0', '/dev/tty63', '/dev/tty62', '/dev/tty61', '/dev/tty60', '/dev/tty59', '/dev/tty58', '/dev/tty57', '/dev/tty56', '/dev/tty55', '/dev/tty54', '/dev/tty53', '/dev/tty52', '/dev/tty51', '/dev/tty50', '/dev/tty49', '/dev/tty48', '/dev/tty47', '/dev/tty46', '/dev/tty45', '/dev/tty44', '/dev/tty43', '/dev/tty42', '/dev/tty41', '/dev/tty40', '/dev/tty39', '/dev/tty38', '/dev/tty37', '/dev/tty36', '/dev/tty35', '/dev/tty34', '/dev/tty33', '/dev/tty32', '/dev/tty31', '/dev/tty30', '/dev/tty29', '/dev/tty28', '/dev/tty27', '/dev/tty26', '/dev/tty25', '/dev/tty24', '/dev/tty23', '/dev/tty22', '/dev/tty21', '/dev/tty20', '/dev/tty19', '/dev/tty18', '/dev/tty17', '/dev/tty16', '/dev/tty15', '/dev/tty14', '/dev/tty13', '/dev/tty12', '/dev/tty11', '/dev/tty10', '/dev/tty9', '/dev/tty8', '/dev/tty7', '/dev/tty6', '/dev/tty5', '/dev/tty4', '/dev/tty3', '/dev/tty2', '/dev/tty1', '/dev/tty0', '/dev/tty']
+Ports before disconnecting: ['/dev/ttyACM1', '/dev/ttyACM0', ...(省略)]
 Remove the USB cable from your MotorsBus and press Enter when done.
 ```
 
@@ -393,12 +298,15 @@ Reconnect the USB cable.
 
 ### 論理デバイス名の決定
 
-|デバイス	| デバイスファイル	|論理名|
-|---|---|---|
-|リーダー（黒）	|/dev/ttyACM1	|iraira_leader|
-|フォロワー（白）	|/dev/ttyACM0	|iraira_follower|
-|フォロワーカメラ	|/dev/video2	|wrist|
-|書画カメラ CMS-V46W	|/dev/video0	|top|
+|デバイス|検出時のデバイスファイル|固定のデバイスパス|論理名|
+|---|---|---|---|
+|リーダー（黒）|`/dev/ttyACM1`|`/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00`|iraira_leader|
+|フォロワー（白）|`/dev/ttyACM0`|`/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081359-if00`|iraira_follower|
+|フォロワーカメラ|`/dev/video2`|`/dev/v4l/by-id/usb-Generic_USB_HD_Camera_200910120001-video-index0`|wrist|
+|書画カメラ CMS-V46W|`/dev/video0`|`/dev/v4l/by-id/usb-SunplusIT_Inc_Document_Camera_01.00.00-video-index0`|top|
+
+> `/dev/ttyACM*` や `/dev/video*` の番号は、再起動やUSBのさしなおしで変わる。以降の手順では、番号が変わっても使える固定のデバイスパスを指定する。
+> 別の機器を使う場合は、`ls -l /dev/serial/by-id /dev/v4l/by-id` で確認したパスに読み替える。
 
 ## リーダのキャリブレーション
 
@@ -411,11 +319,13 @@ Reconnect the USB cable.
 ```shell
 lerobot-calibrate \
     --teleop.type=so101_leader \
-    --teleop.port=/dev/ttyACM1 \
+    --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081377-if00 \
     --teleop.id=iraira_leader
 ```
 
 > シリアルアクセス権限がないと、ここでエラーになります。
+
+以下実行例（`port` は実行時のデバイスファイル）：
 
 ```shell
 INFO 2026-12-22 14:06:02 calibrate.py:98 {'robot': None,
@@ -451,7 +361,7 @@ Video walkthrough: https://huggingface.co/docs/lerobot/main/en/so101#calibration
 Move the joints to the middle of their range of motion and press ENTER....
 ```
 
-図にあるような中間位置にリーダの関節を代替の位置でいいのであわせてからEnterを押下する。
+図にあるような中間位置にリーダの関節を大体の位置でいいのであわせてからEnterを押下する。
 
 各関節を１つづつ両限界まで動かしきることを続け、リーダのグリッパー含めすべての関節を動かしてから Enterを押す。
 
@@ -488,11 +398,13 @@ INFO 2026-12-22 14:07:09 o_leader.py:148 iraira_leader SOLeader disconnected.
 ```shell
 lerobot-calibrate \
     --robot.type=so101_follower \
-    --robot.port=/dev/ttyACM0 \
+    --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79081359-if00 \
     --robot.id=iraira_follower
 ```
 
 > シリアルアクセス権限がないと、ここでエラーになります。
+
+以下実行例（`port` は実行時のデバイスファイル）：
 
 
 ```shell
@@ -535,7 +447,7 @@ Video walkthrough: https://huggingface.co/docs/lerobot/main/en/so101#calibration
 Move the joints to the middle of their range of motion and press ENTER....
 ```
 
-図にあるような中間位置にフォロワーの関節を代替の位置でいいのであわせてからEnterを押下する。
+図にあるような中間位置にフォロワーの関節を大体の位置でいいのであわせてからEnterを押下する。
 
 各関節を１つづつ両限界まで動かしきることを続け、フォロワーのグリッパー含めすべての関節を動かしてから Enterを押す。
 
@@ -559,9 +471,28 @@ INFO 2026-12-22 14:14:52 follower.py:225 iraira_follower SOFollower disconnected
 
 フォロワーのキャリブレーションデータは、`~/.cache/huggingface/lerobot/calibration/robots/so_follower/iraira_follower.json` に格納される。
 
+## キャリブレーションデータの保管と復元
 
+キャリブレーションデータは、リポジトリの `config/calibration/` に保管している。
 
+キャリブレーションをやり直したら、以下のコマンドで保管用のデータを更新する。
+
+```shell
+cd ~/projects/maze_challenger
+cp ~/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/iraira_leader.json config/calibration/teleoperators/so_leader/
+cp ~/.cache/huggingface/lerobot/calibration/robots/so_follower/iraira_follower.json config/calibration/robots/so_follower/
+```
+
+同じ機器を別のPCで使う場合は、以下のコマンドで復元すればキャリブレーションを省略できる。
+
+> 復元先に同名のデータがある場合は上書きされる。別の機器には使用できないので、その場合はキャリブレーションを行う。
+
+```shell
+cd ~/projects/maze_challenger
+mkdir -p ~/.cache/huggingface/lerobot/calibration
+cp -r config/calibration/. ~/.cache/huggingface/lerobot/calibration/
+```
 
 <p align="right">
-[Next Step](./teleoperate.md) &raquo;
+<a href="./teleoperate.md">Next Step &raquo;</a>
 </p>

@@ -32,10 +32,10 @@ cd $HOME/projects/maze_challenger
 
 エピソード数が目標の50件以上存在するかを確認します。
 
-データセットディレクトリ内にあるメタデータ(`meta/info.json`)の `total_episodes` を確認することでチェックできます。
+`meta/info.json` の `total_episodes` が50件以上であること、エピソード番号に欠けや重複がないことを調べます。
 
 ```shell
-jq '.total_episodes' $HOME/projects/maze_challenger/datasets/iraira-test/meta/info.json
+.venv/bin/python check_dataset.py --only 1
 ```
 
 ### 2. フレーム数の確認
@@ -110,4 +110,6 @@ jq '.total_episodes' $HOME/projects/maze_challenger/datasets/iraira-test/meta/in
 .venv/bin/python check_dataset.py --only 9
 ```
 
-<p align="right">以上</p>
+<p align="right">
+<a href="./huggingface.md">Next Step &raquo;</a>
+</p>

@@ -6,8 +6,9 @@
 
 |項目|内容|
 |---|---|
-|保存場所|`datasets/iraira-test`|
-|収録時の Repo ID|`coolerking/iraira-test`|
+|保存場所 (Hugging Face)|[`tontontontonton/maze_challenger`](https://huggingface.co/datasets/tontontontonton/maze_challenger)(非公開、タグ `v3.0`)|
+|保存場所 (ローカル)|`datasets/iraira-test`|
+|収録時に指定した Repo ID|`coolerking/iraira-test`(ローカルでの収録用。Hugging Face のアップロード先とは異なる)|
 |形式|LeRobot v3.0|
 |ロボット|SO-101(`so_follower`)|
 |タスク|`Trace the curve`(1種類)|
@@ -17,6 +18,15 @@
 |フレームレート|30 fps|
 |カメラ|`top`、`wrist` の2台(640x480、AV1)|
 |合計サイズ|約1.51 GB(動画 `top` 992 MB、`wrist` 513 MB)|
+
+### 収録条件
+
+|項目|内容|
+|---|---|
+|コース([concept.md](./concept.md) のレベルと種類)|未記入|
+|開始位置|未記入|
+|終了位置|未記入|
+|成功の基準|未記入|
 
 ### 記録時間の分布
 

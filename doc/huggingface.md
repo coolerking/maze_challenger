@@ -3,22 +3,19 @@
 ## 1. ログイン
 
 - Hugging Face サイトにアカウント作成、Access token を取得する
-
-
+    - アップロードには書き込み(Write)権限が必要
 
 ```shell
 hf auth login
 ```
 
-> 以下、Hugging Face ユーザIDを `tontontontonton` として記述します。
-> ---
-> `hf auth whoami` で現在のユーザIDを確認できます。
-
 - Paste an Access token を選択
 - Access token を入力してログイン完了
 
-## 2. データセットリポジトリの作成
+> 以下、Hugging Face ユーザIDを `tontontontonton` として記述します。
+> `hf auth whoami` で現在のユーザIDを確認できます。
 
+## 2. データセットリポジトリの作成
 
 データセット用のリポジトリを非公開で作成します。
 > 公開する場合は `--private` を外します。
@@ -37,7 +34,7 @@ $ hf repos create tontontontonton/maze_challenger --type dataset --private
 $
 ```
 
-### 3. データセットのアップロード
+## 3. データセットのアップロード
 
 データセット(`data`、`meta`、`videos`)をアップロードします。
 > 途中で切れた場合は、同じコマンドを再実行すると再開できます。
@@ -62,7 +59,7 @@ Found 247 files to upload
   url: https://huggingface.co/datasets/tontontontonton/maze_challenger/commit/5b9cbfc84c94c5cc8321e76....
 ```
 
-### 4. データセットのバージョンタグ付け
+## 4. データセットのバージョンタグ付け
 
 LeRobot が Hub から読み込む際に必要な、データセット形式のバージョンタグを付けます。
 
@@ -72,4 +69,19 @@ LeRobot が Hub から読み込む際に必要な、データセット形式の�
 hf repos tag create tontontontonton/maze_challenger v3.0 --type dataset
 ```
 
-<p align="right">以上</p>
+## 5. データセットのダウンロード
+
+`datasets/` は git の管理対象外です。別のPCで使う場合は、Hugging Face からダウンロードします。
+
+> 非公開リポジトリのため、先に「1. ログイン」を済ませておきます。
+> 収録に使ったPCで実行すると、同名のローカルファイルが上書きされることがあります。
+
+```shell
+hf download tontontontonton/maze_challenger \
+  --type dataset \
+  --local-dir $HOME/projects/maze_challenger/datasets/iraira-test
+```
+
+<p align="right">
+<a href="./dataset_iraira_test.md">Next Step &raquo;</a>
+</p>
