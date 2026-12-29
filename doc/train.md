@@ -357,12 +357,157 @@ lerobot-train \
   2>&1 | tee train_act_l1_eval_v02.log
 ```
 
-TBD
-
 - 実行日: 2026年12月29日(JST)
-    - 開始時刻: 10時30分
-    - 終了時刻: 11時53分
-    - 所要時間: 約1時間23分
+    - 開始時刻: 10時22分
+    - 終了時刻: 17時28分
+    - 所要時間: 約7時間7分
+- 実行ログ: `train_act_l1_eval_v02.log`（Gitの管理対象外）
 
+- 初回からの変更点
+
+| 項目 | 初回 | 2回目 |
+|------|------|-------|
+| ステップ数 | 20,000 | 100,000 |
+| 除外エピソード | なし | 0, 1, 2, 3, 14（60秒の上限付近で終わる5件） |
+| 学習データ | 61件（65,611フレーム） | 50件（51,525フレーム） |
+| 検証データ | なし | 6件（エピソード55〜60、5,118フレーム） |
+| 学習データの周回数 | 約2.4周 | 約15.5周 |
+| n_action_steps（推論時の設定） | 100 | 20 |
+
+- 実行時間内訳
+
+| 区間 | 開始 | 終了 | 時間 |
+|------|------|------|------|
+| 準備 | 10:22:00 | 10:22:04 | 4秒 |
+| 学習（100,000ステップ、検証20回を含む） | 10:22:04 | 17:28:38 | 7時間6分34秒 |
+| 全体 | 10:22:00 | 17:28:38 | 7時間6分38秒 |
+
+- lossの推移
+
+| step | loss | l1_loss | kld_loss | eval_loss |
+|------|------|---------|----------|-----------|
+| 100 | 10.517 | 0.643 | 0.987 | - |
+| 5000 | 0.362 | 0.172 | 0.019 | 0.2831 |
+| 10000 | 0.173 | 0.124 | 0.005 | 0.2674 |
+| 20000 | 0.110 | 0.098 | 0.001 | 0.2793 |
+| 30000 | 0.089 | 0.085 | 0.000 | 0.2609 |
+| 40000 | 0.076 | 0.073 | 0.000 | 0.2570 |
+| 50000 | 0.073 | 0.071 | 0.000 | 0.2592 |
+| 60000 | 0.065 | 0.064 | 0.000 | 0.2481 |
+| 70000 | 0.063 | 0.062 | 0.000 | 0.2545 |
+| 80000 | 0.059 | 0.059 | 0.000 | 0.2550 |
+| 90000 | 0.055 | 0.054 | 0.000 | 0.2520 |
+| 95000 | 0.056 | 0.055 | 0.000 | **0.2465**（最小） |
+| 100000 | 0.052 | 0.051 | 0.000 | 0.2514 |
+
+> - `loss`、`l1_loss`、`kld_loss`: 学習データに対する直近100ステップの平均
+> - `eval_loss`: 学習に使っていない6エピソードに対する損失（5,000ステップごとに計算、表は抜粋）
+>     - 検証時はKL項が計算されず、L1損失だけの値になる。学習側と比べるときは `loss` ではなく `l1_loss` を見る
+> - L1損失は正規化後の値なので、0.25は各関節指令の標準偏差の約4分の1にあたる
+
+- 評価
+    - 結論
+        - 学習は正常に完了したが、60,000ステップ以降は検証データに対する改善がほぼ止まっている
+        - 同じ条件でステップ数だけを増やしても、効果は期待しにくい
+    - 妥当な点
+        - 安定性: エラーや発散はなく、100,000ステップまで完了した
+        - 検証損失: 0.2831から最小0.2465まで約13%下がり、明確な上昇には転じていない
+        - 処理速度: 1ステップ約0.246秒で初回とほぼ同じ。データ読み込み待ちは約0.003秒で、num_workers=4 で足りている
+        - GPUメモリ: 約3.8GBで、16GBに対して余裕がある
+    - 注意点
+        1. 過学習の傾向がある
+            - 5,000から100,000ステップで、l1_lossは0.172から0.051へ約70%下がったが、eval_lossは0.2831から0.2514へ約11%しか下がっていない
+            - 両者の比は約1.6倍から約4.9倍に広がった。学習データへの適合が進んだ割に、未知のエピソードへの予測はあまり良くなっていない
+        2. 最良のステップは決めきれない
+            - 60,000ステップ以降のeval_lossは0.2465〜0.2552の間で上下しており、95,000の最小値も誤差の範囲の可能性がある
+        3. 検証データに偏りがある
+            - `eval_split` は末尾のエピソードを検証用にするため、最後に連続して収録した6件だけで評価している
+            - 件数も少ないので、eval_lossは目安として扱う
+        4. eval_lossだけでは実機の性能は分からない
+            - eval_lossは100ステップ先までの予測の平均だが、n_action_steps=20 で実際に使うのは先頭の20ステップだけである
+            - コースに触れずに完走できるかは、実機で確認する必要がある
+        5. 初回との優劣は、損失からは判断できない
+            - 初回は検証データがなく、学習データの構成も異なる
+    - 次の作業（優先順）
+        1. 実機で 060000、095000、100000 のチェックポイントを同じ条件で比較する
+            - 1つだけ試すなら、eval_lossが最小の 095000 から始める
+            - `last` は 100000 を指すので、パスでステップ番号を指定すること
+        2. 推論時の設定を比較する
+            - n_action_steps=20 を基準に、10や、temporal_ensemble_coeff=0.01 と n_action_steps=1 の組み合わせを試す（再学習は不要）
+        3. 実機で精度が足りなければ、ステップ数ではなくデータを見直す
+            - 失敗しやすい箇所や開始位置のエピソードを追加収録する
+            - 今回は無効だった画像の水増し（`--dataset.image_transforms.enable=true`）を試す
+    - その他
+        - チェックポイントは20個で合計約12GBある。実機での比較後、不要なものは削除してよい
+
+### 4.4 トレーニング結果のバックアップ
+
+#### 4.4.1 評価対象モデルのバックアップ
+
+
+Hugging Face プライベートストレージへモデルのバックアップを実行します。
+
+
+
+```shell
+cd ~/projects/maze_challenger/
+source .venv/bin/activate
+```
+
+- 本命モデル(2回目95000ステップ目のチェックポイント)のバックアップ
+
+```shell
+hf upload \
+  tontontontonton/maze-challenger-act-v02-095k \
+  outputs/train/act_l1_eval_v02/checkpoints/095000/pretrained_model \
+  . \
+  --repo-type model \
+  --private
+```
+
+- 対抗馬モデル1つめ(2回目60000ステップ目のチェックポイント)のバックアップ
+
+```shell
+hf upload \
+  tontontontonton/maze-challenger-act-v02-060k \
+  outputs/train/act_l1_eval_v02/checkpoints/060000/pretrained_model \
+  . \
+  --repo-type model \
+  --private
+```
+
+- 対抗馬モデル1つめ(2回目100000ステップ目（最後の状態）のチェックポイント)のバックアップ
+
+```shell
+hf upload \
+  tontontontonton/maze-challenger-act-v02-100k \
+  outputs/train/act_l1_eval_v02/checkpoints/100000/pretrained_model \
+  . \
+  --repo-type model \
+  --private
+```
+
+- Huggung Face上のリソース一覧
+
+|種類|ラベル|備考|
+|----|------|----|
+|Datasets|[`tontontontonton/maze_challenger`](https://huggingface.co/datasets/tontontontonton/maze_challenger)|テレオペにて取得したデータセット、エピソード0,1,2,3,14は除外して使用|
+|Models|[`https://huggingface.co/tontontontonton/maze-challenger-act-v02-095k`](https://huggingface.co/tontontontonton/maze-challenger-act-v02-095k)|最高精度のモデル(2回目95000ステップ目：第1候補)|
+|Models|[`tontontontonton/maze-challenger-act-v02-100k`](https://huggingface.co/tontontontonton/maze-challenger-act-v02-100k)|学習完了時モデル(2回目100000ステップ目)|
+|Models|[`tontontontonton/maze-challenger-act-v02-060k`](https://huggingface.co/tontontontonton/maze-challenger-act-v02-060k)|対抗馬モデル候補その2(2回目60000ステップ目)|
+
+### 4.4.2 ログのバックアップ
+
+バックアップ先を `~/projects/maze_challenger` として、以下のコマンドを実行し、トレーニングログを保存しました。
+
+```shell
+cd ~/projects/maze_challenger
+source .venv/bin/activate
+mkdir -p ~/backups/maze_challenger
+cp -a ~/.cache/huggingface/trackio ~/backups/maze_challenger/
+cp -a ~/.cache/huggingface/lerobot/calibration ~/backups/maze_challenger/
+cp train_act_l1_eval_v02.log  ~/backups/maze_challenger/
+uv pip freeze > ~/backups/maze_challenger/requirements.txt
+```
 
 <p align="right">以上</p>
